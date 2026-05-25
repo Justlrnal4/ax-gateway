@@ -914,6 +914,21 @@ def test_gateway_start_rolls_back_daemon_when_ui_start_fails(monkeypatch, tmp_pa
     assert cleared == [None]
 
 
+def test_agents_add_template_help_renders_all_templates():
+    template_ids = [str(template["id"]) for template in gateway_runtime_types.agent_template_list()]
+    assert template_ids, "agent_template_list() returned no templates"
+
+    result = runner.invoke(app, ["gateway", "agents", "add", "--help"])
+
+    assert result.exit_code == 0, result.output
+    assert "Agent template:" in result.output
+    for template_id in template_ids:
+        assert template_id in result.output, (
+            f"--template help output is missing '{template_id}'. "
+            "Rebuild ax_cli.commands.gateway._AGENTS_ADD_TEMPLATE_HELP from agent_template_list()."
+        )
+
+
 def test_gateway_agents_add_mints_token_and_writes_registry(monkeypatch, tmp_path):
     config_dir = tmp_path / "config"
     monkeypatch.setenv("AX_CONFIG_DIR", str(config_dir))

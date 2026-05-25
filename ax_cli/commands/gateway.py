@@ -8197,12 +8197,13 @@ def local_inbox(
         console.print(f"  {created} {author}: {content[:160]}")
 
 
+_AGENTS_ADD_TEMPLATE_HELP = "Agent template: " + " | ".join(str(template["id"]) for template in agent_template_list())
+
+
 @agents_app.command("add")
 def add_agent(
     name: str = typer.Argument(..., help="Managed agent name"),
-    template_id: str = typer.Option(
-        None, "--template", help="Agent template: echo_test | ollama | hermes | sentinel_cli | claude_code_channel"
-    ),
+    template_id: str = typer.Option(None, "--template", help=_AGENTS_ADD_TEMPLATE_HELP),
     runtime_type: str = typer.Option(
         None,
         "--type",
